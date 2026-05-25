@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gs-bg: #0a0e17;
+  --gs-panel: #121a2b;
+  --gs-gold: #d4af37;
+  --gs-gold-dim: #a8892e;
+  --gs-text: #f5f5f5;
+  --gs-muted: #8b9bb4;
+  --gs-success: #3dd68c;
+  --gs-danger: #f07178;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-gs-bg: var(--gs-bg);
+  --color-gs-panel: var(--gs-panel);
+  --color-gs-gold: var(--gs-gold);
+  --color-gs-gold-dim: var(--gs-gold-dim);
+  --color-gs-text: var(--gs-text);
+  --color-gs-muted: var(--gs-muted);
+  --color-gs-success: var(--gs-success);
+  --color-gs-danger: var(--gs-danger);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--gs-bg);
+  color: var(--gs-text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+.gs-glow-ring {
+  background: conic-gradient(
+    from 200deg,
+    var(--gs-gold) 0deg,
+    #f5e6a8 90deg,
+    var(--gs-gold-dim) 180deg,
+    transparent 220deg,
+    var(--gs-gold) 360deg
+  );
+  padding: 3px;
+  border-radius: 50%;
+}
+
+.gs-card {
+  background: linear-gradient(145deg, #141e32 0%, #0d1320 100%);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 1rem;
+}
+
+.gs-btn-gold {
+  border: 1px solid var(--gs-gold);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+  color: var(--gs-gold);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.gs-btn-gold:hover {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.1));
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
 }

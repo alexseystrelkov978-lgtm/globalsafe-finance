@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GlobalSafe Finance
 
-## Getting Started
+Легитимный прототип платформы **эскроу и комплаенс-сопровождения** с UI по макету GlobalSafe Finance.
 
-First, run the development server:
+## Принципы
+
+- Все комиссии публикуются в [`/legal/fees`](http://localhost:3000/legal/fees) и показываются **до** подтверждения вывода.
+- KYC/AML — пошаговый прогресс, без скрытых блокировок.
+- Раздел регуляторов — **только ссылки** на официальные сайты; документы регуляторов не имитируются.
+- Админка — операции: выводы, KYC, поддержка, аудит.
+
+## Стек
+
+- **Next.js 15** (App Router) + TypeScript + Tailwind
+- **Firebase Firestore** (Google) — схема в [`docs/DATABASE.md`](docs/DATABASE.md)
+- **GitHub Actions** — CI + опциональный SSH deploy
+
+## Быстрый старт
 
 ```bash
+cd globalsafe-finance
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Клиент: http://localhost:3000  
+- Админка: http://localhost:3000/admin  
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Без Firebase работает **демо-store** (in-memory).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Firebase (Google Cloud)
 
-## Learn More
+1. [Firebase Console](https://console.firebase.google.com/) → создать проект.
+2. Включить **Authentication** (Email/Google) и **Firestore**.
+3. Скопировать web config в `.env.local` (`NEXT_PUBLIC_FIREBASE_*`).
+4. Service Account → JSON в `FIREBASE_SERVICE_ACCOUNT_JSON` (одна строка).
+5. Deploy rules: `firebase deploy --only firestore:rules` (нужен Firebase CLI).
 
-To learn more about Next.js, take a look at the following resources:
+## API (demo)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Path | Описание |
+|--------|------|----------|
+| GET | `/api/user` | Профиль демо-пользователя |
+| GET/POST | `/api/withdrawals` | Заявки на вывод (POST требует `feeAcknowledged`) |
+| PATCH | `/api/withdrawals/:id` | Статус (admin, заголовок `x-admin-key`) |
+| GET/POST | `/api/support` | Чат |
+| GET | `/api/fees` | Публичный тариф |
+| GET | `/api/admin/audit` | Журнал аудита |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## GitHub
 
-## Deploy on Vercel
+```bash
+git remote add origin git@github.com:YOUR_USER/globalsafe-finance.git
+git push -u origin main
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Секреты для deploy workflow: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+После push проверьте Actions и на сервере: `git log -1 --format=%H` должен совпадать с локальным коммитом.
+
+## Лицензирование (production)
+
+Перед реальными деньгами необходимо:
+
+- Лицензия/партнёрство с банком или МФО в целевой юрисдикции (KZ / МФЦА и т.д.).
+- Интеграция с лицензированным PSP (Stripe, локальный эквайер).
+- Юридически выверенные оферта и политика PD.
+- Регистрация как оператор персональных данных.
+
+Демо **не** принимает реальные платежи.
+
+## Структура
+
+```
+src/app/(app)/     # Мобильный UI клиента
+src/app/admin/     # Операционная панель
+src/app/api/       # REST API
+src/lib/fees.ts    # Единый источник тарифа
+firebase/          # Firestore rules
+```
